@@ -8,6 +8,8 @@
 
 EchoShift is an original single-player sci-fi puzzle game. Record your movement in a 30-second timeline, rewind, and cooperate with the echoes of your past selves to open gates and escape a temporal laboratory. Each chamber adds a new coordination challenge.
 
+![Rendered gameplay — First Contact](assets/gameplay-preview.jpg)
+
 ## Quick start
 
 Requires Node.js 20 or later. No dependency installation or API keys needed.

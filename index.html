@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081019"><meta name="description" content="A cinematic time-loop puzzle game. Your past is your party.">
+<title>EchoShift // Temporal Puzzle</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main id="app">
+<header class="top"><div class="brand"><div class="sigil"><i></i><i></i><i></i></div><div><strong>ECHO<span>SHIFT</span></strong><small>TEMPORAL RESEARCH DIVISION</small></div></div><div class="top-actions"><button id="sound" aria-label="Toggle sound">SOUND ON</button><button id="help" aria-label="How to play">HELP</button></div></header>
+<section class="game">
+<div class="sidebar"><div class="eyebrow"><span class="live"></span> SIMULATION ACTIVE</div><h1 id="level-title">First Contact</h1><p id="subtitle"></p><div class="section-label">CHAMBER SELECT</div><div id="levels" class="levels"></div><div class="hint"><div class="section-label">MISSION BRIEF</div><p id="hint"></p></div><div class="legend"><span class="dot you"></span> You <span class="dot ghost"></span> Echo <span class="dot exit"></span> Exit</div></div>
+<div class="arena"><div class="arena-header"><div>CHAMBER <b id="chamber">01</b><small> / 07</small></div><div id="phase" class="phase">READY</div><div>LOOP <b id="loop">01</b></div></div><canvas id="board" tabindex="0" aria-label="EchoShift puzzle board. Use WASD or arrow keys to move." role="application"></canvas><div class="arena-bottom"><div class="time-block"><div class="section-label">TIME REMAINING</div><div id="clock">30.0<span>s</span></div></div><div class="timeline"><div class="timeline-label"><span>RECORDING</span><span id="echoCount">0 / 1 ECHOES</span></div><div class="track"><div id="progress"></div></div><div id="echoTracks"></div></div></div></div>
+<aside class="right"><div class="section-label">TIMELINE CONTROL</div><button class="primary" id="rewind"><span>↺</span><div>REWIND & RECORD<small>Save an echo · R</small></div></button><button id="retry"><span>↶</span><div>RETRY LOOP<small>Keep existing echoes · T</small></div></button><button id="undo"><span>⌫</span><div>ERASE LAST ECHO<small>Undo recording · Z</small></div></button><button id="reset"><span>⟳</span><div>RESET CHAMBER<small>Clear all echoes</small></div></button><button id="pause"><span>Ⅱ</span><div>PAUSE<small>Space</small></div></button><div class="section-label controls-title">MOVEMENT</div><div class="dpad"><button data-key="up" aria-label="Up">↑</button><button data-key="left" aria-label="Left">←</button><button data-key="down" aria-label="Down">↓</button><button data-key="right" aria-label="Right">→</button></div><p class="muted">WASD / arrow keys<br>or touch the controls</p><div class="status" id="status" role="status">Move to start recording.</div></aside>
+</section>
+<footer><span>THE PAST IS YOUR PARTY.</span><span>v1.0 · SEVEN CHAMBERS</span></footer>
+</main>
+<div id="overlay" class="overlay" hidden><section class="modal"><div class="eyebrow" id="modal-kicker">ECHO SHIFT</div><h2 id="modal-title"></h2><p id="modal-body"></p><div id="modal-actions"></div></section></div>
+<script type="module" src="./src/main.mjs"></script>
+</body></html>
