@@ -1,4 +1,5 @@
-# EchoShift III — Temporal Research Division
+# EchoShift III: Time Fracture
+### Temporal Research Division
 
 **Your past is your party.**
 
@@ -18,8 +19,9 @@ EchoShift III is a cinematic temporal puzzle adventure with three eras, a solo c
 
 ## Contents
 
-- [What's new](#whats-new-in-30) · [Run the game](#run-the-game) · [Gameplay](#how-it-works)
-- [Campaign](#campaign) · [Creator tools](#creator-tools) · [Account architecture](#account-architecture)
+- [What's new](#whats-new-in-30) · [Run the game](#run-the-game) · [Game modes](#game-modes) · [Gameplay](#how-it-works)
+- [Time Fracture guide](#time-fracture-guide) · [Echo protocols](#echo-protocols) · [Co-op guide](#co-op-guide)
+- [Campaign](#campaign) · [Creator tools](#creator-tools) · [Workshop](#community-workshop) · [Account architecture](#account-architecture)
 - [System design](#system-design) · [Project structure](#project-structure) · [Verification](#verification) · [Troubleshooting](#troubleshooting)
 
 ## What's new in 3.0
@@ -105,6 +107,38 @@ Later chambers require multiple simultaneous plate signals, precise pulse window
 | Camera button | Cycle cinematic, perspective 3D and tactical views |
 | Replay Lab | Inspect a recording at any tick |
 
+## Time Fracture guide
+
+The new sector starts at Chamber 15. You can change the era of the current operative with **E** or the **Shift Era** button; every rewind begins again in the Present.
+
+| Symbol | Meaning | Rule |
+|---|---|---|
+| `1` | Past gate | Only the Past player can cross it. |
+| `2` | Present gate | Only the Present player can cross it. |
+| `3` | Future gate | Only the Future player can cross it. |
+| `!` | Repair console | Stand on it in the Past to restore a bridge. |
+| `=` | Repairable bridge | Cross it in Present or Future after a Past repair. |
+
+The Past has warm amber lighting, Present has cyan lighting, and Future has violet lighting. Era shifts are recorded with movement, so a past echo can activate a repair console in a later loop. Repair state resets on rewind and is restored when the recorded repair plays again. If an era shift is blocked while standing on a bridge or gate, step onto ordinary floor first.
+
+**Chamber 15 tip:** press E twice from Present to enter Past, then cross the Past-only door. Chamber 16 introduces the repair console and causality across eras.
+
+## Echo protocols
+
+Once an echo has been recorded, select its behavior before beginning the next loop:
+
+| Protocol | Behavior | Best use |
+|---|---|---|
+| Hold | Replays the original timeline, then remains at its endpoint. | Sustaining pressure plates. |
+| Repeat | Retraces the recorded path back and forth. | Recurring movement patterns. |
+| Follow | Replays the path, then attempts safe grid movement toward Player 1; obstacles may block it. | Repositioning an echo near the active operative. |
+
+These protocols use deterministic rules rather than external AI services. Replay Lab lets you inspect the timeline without changing the active game.
+
+## Co-op guide
+
+Choose **Co-op** from the mode selector to enter Dual Operatives. Both players play on one device: Player 1 uses WASD or arrows, Player 2 uses IJKL or the second touch pad. Move both operatives onto the two cyan plates, press R to record both timelines, then guide both live operatives to the exit as their echoes hold the plates. Co-op is independent of single-player campaign progress. Internet multiplayer is not included in this version.
+
 ## Campaign
 
 | # | Chamber | Main mechanic |
@@ -137,6 +171,16 @@ Each conclusion unlocks a different secret archive: The Restored Archive or The 
 Open **Chamber Studio** to design a puzzle. Select a tile from the palette, paint the grid (including era gates and repair consoles), choose the echo limit, and press **Test Chamber**. The editor validates the grid structure, boundaries, paired plates/gates, safe path, echo limit, and pulse/patrol data. Structural validation is not a proof of custom-puzzle solvability; test your chamber before sharing it.
 
 **Generate Code** produces a portable ES2 code for classic tiles or ES3 code for temporal tiles. Copy it to a friend who can import it in their own Studio. **Load Current** can turn a campaign or daily chamber into an editable template. To publish in Workshop, sign in, test and complete your chamber, then use **Publish to Workshop**. The server verifies your solution by replaying the actions; it refuses unsolved submissions. Leaderboards rank fewer echoes first, then faster final-loop ticks. Valid replays are not a guarantee that a human played without automation. Shared codes can contain preserved patrol paths from an imported chamber; painting tiles clears the paths so they cannot become invalid.
+
+## Community Workshop
+
+1. Start the Node server and sign in to an operative account.
+2. Open Chamber Studio and create or import a puzzle.
+3. Select **Test Chamber** and complete the puzzle.
+4. Choose **Publish to Workshop** from the completion panel.
+5. Open Workshop to browse published chambers. Clear a workshop chamber and choose **Submit Verified Score** to enter its leaderboard.
+
+The backend reconstructs the player's moves, era shifts, echo protocols and rewinds to verify that the puzzle was cleared. Rankings prioritize fewer echoes and then shorter final-loop time. Publication and scores persist in the server's data directory. Workshop is shared by users connected to the same running Node instance; a publicly hosted community service is not part of this release.
 
 ## Account architecture
 
@@ -230,7 +274,7 @@ npm test
 npm run build
 ```
 
-45 automated tests cover all 20 campaign solutions, two secret archive solutions, local co-op and echo protocols, legacy progression migration, era/bridge rules, workshop publication and replay validation, account persistence, Studio code compatibility and the UI entry module. The first fourteen solutions use time-expanded search; the new chambers use explicit deterministic action sequences. Full real-browser/mobile manual verification remains tracked in Issue #1.
+45 automated tests cover all 20 campaign solutions, two secret archive solutions, local co-op and echo protocols, legacy progression migration, era/bridge rules, workshop publication and replay validation, account persistence, Studio code compatibility and the UI entry module. The first fourteen solutions use time-expanded search; the new chambers use explicit deterministic action sequences. Both GitHub Actions workflows (tests and release) passed for v3.0.0. Full real-browser/mobile manual verification remains tracked in Issue #1.
 
 GitHub Actions runs tests for pushes and pull requests. The release workflow publishes a new semantic-version tag only after tests pass.
 
