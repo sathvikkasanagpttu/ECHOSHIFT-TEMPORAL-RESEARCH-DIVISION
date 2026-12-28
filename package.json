@@ -1,9 +1,9 @@
 {
   "name": "echoshift",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A time-loop puzzle game where your past selves become your teammates.",
+  "description": "EchoShift II – an account-enabled time-loop puzzle campaign with daily missions, a chamber studio and cinematic animations.",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",

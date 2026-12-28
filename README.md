@@ -1,18 +1,29 @@
-# EchoShift — Temporal Research Division
+# EchoShift II — Temporal Research Division
 
-**Your past is your party.**
+**Your past is your party.** A cinematic time-loop puzzle campaign where the ghosts of your previous actions are your teammates.
 
-![Version](https://img.shields.io/badge/version-1.0.0-55e4ff)
+![Version](https://img.shields.io/badge/version-2.0.0-55e4ff)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E)
+![Tests](https://img.shields.io/badge/tests-31%20passing-79e1af)
 ![Runtime](https://img.shields.io/badge/runtime-zero%20dependencies-79e1af)
 
-EchoShift is an original single-player sci-fi puzzle game. Record your movement in a 30-second timeline, rewind, and cooperate with the echoes of your past selves to open gates and escape a temporal laboratory. Each chamber adds a new coordination challenge.
+![Rendered Event Horizon chamber](assets/gameplay-v2-preview.jpg)
 
-![Rendered gameplay — First Contact](assets/gameplay-preview.jpg)
+## What's new in 2.0
 
-## Quick start
+- **14 handcrafted chambers** across the original and advanced sectors, with verified deterministic solutions.
+- **New mechanics:** synchronized pulse gates, moving security drones, and energy fragments that lock the exit until collected.
+- **Account pages:** sign in, register, sign out, account-backed campaign progress, mission ratings, achievements, and daily results. Guest play remains available.
+- **Chamber Studio:** paint a custom grid, place plates/gates/hazards/fragments, import an existing chamber, generate shareable ES2 codes, and test the result.
+- **Daily challenge:** a shared rotating campaign chamber based on the UTC date. Daily results are stored separately from the campaign.
+- **Replay Lab:** scrub or play past recordings on a separate canvas without changing your active run.
+- **Cinematic view:** new original environment artwork and four-frame realistic chrononaut walking animation, holographic echoes, animated pulse gates, crystal fragments, drones, circuits, and rewind effects. Switch to a clear tactical overhead view anytime.
+- **Progression:** three-star mission ratings, six achievements, local saves, and migration of existing v1 guest progress.
+- Keyboard and touch controls, synthesized sound effects, offline guest build, and zero runtime dependencies.
 
-Requires Node.js 20 or later. No dependency installation or API keys needed.
+## Run the game
+
+Requires Node.js 20 or later. No npm install or API key is required.
 
 ```bash
 git clone https://github.com/sathvikkasanagpttu/ECHOSHIFT-TEMPORAL-RESEARCH-DIVISION.git
@@ -21,71 +32,110 @@ npm test
 npm start
 ```
 
-Open **http://localhost:5173**. To generate a self-contained offline HTML game, run `npm run build` and open `dist/index.html`.
+Open **http://localhost:5173**. Sign in or create a local account, or choose **Continue as guest**.
 
-## How to play
+To update an existing Git checkout:
 
-1. Move to a colored pressure plate using WASD, arrow keys, or touch controls.
-2. Press **R** to record and rewind. Your previous self repeats its precise movements during the next loop, then holds its final position.
-3. Activate all matching pressure plates simultaneously to open their gate.
-4. Reach the green exit before the 30-second loop expires.
+```bash
+git pull origin main
+npm test
+npm start
+```
 
-| Control | Action |
+### Offline guest play
+
+```bash
+npm run build
+```
+
+Open `dist/index.html` in a modern browser. The standalone version embeds the game, CSS and artwork. Account sign-in requires the Node server; offline and static-hosted play support guest progress only.
+
+## How it works
+
+Every loop records the player's grid coordinates at a fixed 180 ms simulation interval. When you rewind, the recorded timeline becomes an echo and replays the exact coordinates, including waits. At the end of its recorded path, an echo stays in place. All matching pressure plates must be occupied simultaneously for their gate to open.
+
+Pulse gates and security drones are calculated from the same fixed tick clock, ensuring that a puzzle has predictable timing. Energy fragments are collected only by the active player and must be collected again after a rewind. The visual renderer interpolates between ticks and displays walking frames independently from gameplay logic.
+
+### Controls
+
+| Input | Action |
 |---|---|
 | WASD / arrows | Move |
 | R | Record and rewind |
-| T | Retry while keeping existing echoes |
+| T | Retry loop, keep echoes |
 | Z | Erase last echo |
 | Space / Esc | Pause / resume |
-| Touch controls | Move and control the timeline |
-
-## Features
-
-- Seven handcrafted chambers, each verified solvable with deterministic gameplay tests.
-- Fixed-step replay engine and simultaneous multi-plate gate logic.
-- Hazard tiles, echo limits, retry, rewind, undo and campaign unlocking.
-- Original sci-fi lab and character art, isometric canvas rendering, animated movement, holographic trails and portal effects.
-- Responsive interface with keyboard and touch controls, local progression and sound preferences.
-- Dependency-free JavaScript, HTML, CSS and Node.js development server.
+| Touch controls | Movement and timeline controls |
+| Camera button | Switch cinematic and tactical views |
+| Replay Lab | Inspect a recording at any tick |
 
 ## Campaign
 
-| Chamber | Challenge |
-|---|---|
-| 01 — First Contact | One echo, one gate |
-| 02 — Double Take | Two simultaneous pressure plates |
-| 03 — Relay Station | Sequential gate dependencies |
-| 04 — Fault Lines | Navigate fracture hazards |
-| 05 — Split Decision | Three cooperating timelines |
-| 06 — Crossed Wires | Intersecting corridors and independent gates |
-| 07 — The Last Second | Four echoes and the final escape |
+| # | Chamber | Main mechanic |
+|---:|---|---|
+| 01 | First Contact | One echo, one gate |
+| 02 | Double Take | Simultaneous plates |
+| 03 | Relay Station | Sequential gate dependency |
+| 04 | Fault Lines | Fracture tiles |
+| 05 | Split Decision | Three timelines |
+| 06 | Crossed Wires | Intersecting corridors |
+| 07 | The Last Second | Four-echo finale |
+| 08 | Pulse Protocol | Timed pulse gates |
+| 09 | Patrol Sweep | Moving security drones |
+| 10 | Fragment Vault | Collect energy fragments |
+| 11 | Phase Relay | Multi-loop timing |
+| 12 | Shattered Memory | Drones, fragments and simultaneous plates |
+| 13 | Lost Signal | Multiple patrol routes |
+| 14 | Event Horizon | Four echoes, pulse gate, fragments and patrols |
 
-## Architecture
+## Creator tools
 
-```
+Open **Chamber Studio** to design a puzzle. Select a tile from the palette, paint the grid, choose the echo limit, and press **Test Chamber**. The editor validates the grid structure, boundaries, paired plates/gates, safe path, echo limit, and pulse/patrol data. Structural validation is not a proof of custom-puzzle solvability; test your chamber before sharing it.
+
+**Generate Code** produces a portable ES2 chamber code. Copy it to a friend who can import it in their own Studio. **Load Current** can turn a campaign or daily chamber into an editable template. Shared codes can contain preserved patrol paths from an imported chamber; painting tiles clears the paths so they cannot become invalid.
+
+## Account architecture
+
+The Node HTTP server provides local registration, login, session, logout and progress-save APIs. Accounts use salted scrypt password hashing, opaque random session tokens, HttpOnly/SameSite cookies, input validation, rate limiting, same-origin mutation checks, and atomic JSON account-store writes. Passwords and account data never belong in Git.
+
+- Default bind address: `127.0.0.1:5173`
+- Data directory: `.echo-data/` (ignored by Git). Set `ECHO_DATA_DIR` to choose another directory.
+- Sessions expire after seven days and are invalidated by a server restart; account progress persists.
+- Guest and authenticated progress are separate. Existing v1 guest progress is migrated locally.
+- Accounts are intended for **local development or a controlled single-instance deployment**, not a production identity service. For an internet deployment, configure HTTPS, `ECHO_SECURE_COOKIES=1`, a trusted `ECHO_PUBLIC_ORIGIN`, durable storage and suitable deployment hardening. There is no email verification or password recovery. Client-submitted mission scores are personal progress, not anti-cheat verified leaderboard results.
+
+## Project structure
+
+```text
 index.html
 src/
-  main.mjs      # UI, inputs, fixed-step loop, progression
-  engine.mjs    # Deterministic gameplay and replay state
-  levels.mjs    # Seven chamber layouts
-  render.mjs    # Canvas projection, sprites and effects
-  style.css     # Responsive interface
-assets/         # Original game art
-scripts/        # Standalone HTML builder
-tests/          # Engine and campaign solvability tests
-server.mjs      # Local HTTP server
+  main.mjs         UI, campaign, input, replay, Studio, profiles
+  engine.mjs       Deterministic movement and timeline replay
+  mechanics.mjs    Pulse gates, patrols, fragments, ratings
+  levels.mjs       Fourteen chambers and daily rotation
+  render.mjs       Cinematic canvas projection and walking atlas
+  studio.mjs       Custom chamber validation and share codes
+  auth.mjs         Account API client
+  style.css        Responsive interface
+backend/
+  accounts.mjs     Account store, hashing, sessions and APIs
+assets/            Original generated environment and character art
+scripts/build.mjs  Offline HTML build
+tests/             Engine, account, Studio and UI interaction tests
+server.mjs         Dependency-free HTTP server
 ```
 
-The simulation records grid positions at a fixed 180 ms interval. Each echo uses the same tick-indexed path and holds its last position after its recording ends. Gate state is computed from simultaneous player and echo positions. Rendering interpolates movement between simulation steps, so visuals do not alter deterministic game logic.
+## Verification
 
-## Testing
+```bash
+npm test
+npm run build
+```
 
-`npm test` runs 12 automated tests covering collisions, replay fidelity, plate signaling, limits, recovery and all seven chamber solutions. `npm run build` creates the portable offline game.
+31 automated tests cover original and new gameplay, time-expanded search solutions for every campaign chamber, timed gate and patrol rules, fragment locking, daily rotation, ratings, custom-code validation, genuine account registration/login/progress persistence and a DOM/canvas contract smoke test of the real UI entry module. The cinematic and tactical renderers were exercised for all fourteen chambers with the actual artwork. A full cross-browser/mobile manual playthrough remains tracked in Issue #1.
 
-## Version 1.0.0
-
-First playable release. Includes seven chambers, complete time-loop gameplay, original environment and character art, and automated verification. The game is ready for player feedback and cross-browser testing.
+GitHub Actions runs tests for pushes and pull requests. The release workflow publishes a new semantic-version tag only after tests pass.
 
 ## Credits
 
-Created by Sathvik Kasanagottu. Original game-specific AI-generated environment and character artwork. No third-party game art or music is embedded.
+Created by Sathvik Kasanagottu. Game-specific environment and character artwork created for EchoShift, including the four-frame walking atlas. No copied game art or music is embedded.

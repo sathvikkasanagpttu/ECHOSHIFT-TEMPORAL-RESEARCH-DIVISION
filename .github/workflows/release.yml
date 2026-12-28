@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: npm run build
       - name: Publish the package version if new
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,4 +37,5 @@ jobs:
             echo "$tag already released"
             exit 0
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "EchoShift $tag" --generate-notes
+          cp dist/index.html "EchoShift-$tag-Play.html"
+          gh release create "$tag" "EchoShift-$tag-Play.html" --target "$GITHUB_SHA" --title "EchoShift $tag" --generate-notes
