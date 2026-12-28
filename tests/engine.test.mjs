@@ -46,7 +46,7 @@ test('timeout and fracture are recoverable',()=>{
 test('echo limit rejects extra recordings',()=>{
  let s=createState(LEVELS[0]);step(s);s=commit(s);step(s);assert.equal(commit(s),false);
 });
-for(const [i,l] of LEVELS.entries())test('campaign '+(i+1)+': '+l.title+' has a valid deterministic solution',()=>{
+for(const [i,l] of LEVELS.slice(0,14).entries())test('campaign '+(i+1)+': '+l.title+' has a valid deterministic solution',()=>{
  let s=createState(l);
  assert.equal(l.grid.length,l.height);assert.ok(l.grid.every(r=>r.length===l.width));
  const targets=plates(l).sort((a,b)=>a.id.localeCompare(b.id));

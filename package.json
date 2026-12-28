@@ -1,9 +1,9 @@
 {
   "name": "echoshift",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "EchoShift II – an account-enabled time-loop puzzle campaign with daily missions, a chamber studio and cinematic animations.",
+  "description": "EchoShift III: three eras, programmable echoes, a twenty-chamber campaign, shared-screen co-op and verified community puzzles.",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",

@@ -23,7 +23,8 @@ export function achievementList(completed,dailyCompleted,customCompleted){
   return [
     {id:'first',name:'First Contact',description:'Clear your first campaign chamber.',earned:count>=1},
     {id:'loop',name:'Temporal Operator',description:'Clear the original seven chambers.',earned:count>=7},
-    {id:'master',name:'Timeline Architect',description:'Clear all fourteen campaign chambers.',earned:count>=14},
+    {id:'master',name:'Timeline Architect',description:'Clear the first fourteen campaign chambers.',earned:Array.from({length:14},(_,i)=>i).every(i=>completed?.[i])},
+    {id:'fracture',name:'Paradox Survivor',description:'Clear all six fracture chambers.',earned:Array.from({length:6},(_,i)=>i+14).every(i=>completed?.[i])},
     {id:'gold',name:'Perfect Synchronization',description:'Earn three stars in five chambers.',earned:three>=5},
     {id:'daily',name:'Daily Operative',description:'Complete a daily challenge.',earned:Object.keys(dailyCompleted||{}).length>=1},
     {id:'creator',name:'Chamber Architect',description:'Clear a custom chamber.',earned:!!customCompleted}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 — Time Fracture (2026-12-28)
+
+- Six new time-fracture campaign chambers, expanding the campaign to 20, plus two unlockable secret archives and branching endings.
+- Present, Future and Past travel; era gates and replayable past repairs.
+- Hold, repeat and follow echo protocols; shared-screen co-op with paired recordings.
+- Perspective-projected 3D camera, era lighting and animated temporal barriers.
+- Local-server Community Workshop: publication and leaderboard results verified against deterministic replay proofs.
+- ES3 temporal chamber codes with ES2 compatibility; migrated v1/v2 progress, extended account progress and achievements.
+- 45 automated tests and dependency-free standalone build.
+
 ## [2.0.0] — 2026-12-28
 
 - Expanded campaign from seven to fourteen handcrafted chambers.

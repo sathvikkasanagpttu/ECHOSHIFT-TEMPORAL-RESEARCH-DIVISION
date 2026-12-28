@@ -2,25 +2,28 @@ import {randomBytes,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
+import {decodeChamber,chamberCode} from '../src/studio.mjs';
+import {verifyProof} from '../src/engine.mjs';
+import {LEVELS} from '../src/levels.mjs';
 const derive=promisify(scrypt);
 const SESSION_TTL=7*86400*1000;
 const COOKIE='echo_session';
 const digest=x=>createHash('sha256').update(x).digest('hex');
-const emptyProgress=()=>({unlocked:0,completed:{},dailyCompleted:{},customCompleted:false,sound:true});
+const emptyProgress=()=>({unlocked:0,completed:{},dailyCompleted:{},customCompleted:false,ending:null,sound:true});
 const safeInt=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
 export function normalizeProgress(input){
   const out=emptyProgress();
   if(!input||typeof input!=='object'||Array.isArray(input))return out;
   const record=r=>r&&typeof r==='object'&&safeInt(r.echoes,0,4)&&typeof r.seconds==='number'&&Number.isFinite(r.seconds)&&r.seconds>=0&&r.seconds<=30.1&&safeInt(r.stars,1,3)?{echoes:r.echoes,seconds:r.seconds,stars:r.stars}:null;
   for(const [k,v] of Object.entries(input.completed||{})){
-    if(!/^(?:[0-9]|1[0-3])$/.test(k))continue;const r=record(v);if(r)out.completed[k]=r;
+    if(!/^\d{1,2}$/.test(k)||Number(k)>=LEVELS.length)continue;const r=record(v);if(r)out.completed[k]=r;
   }
   // Unlocks are derived from contiguous completions, not an arbitrary client field.
-  let u=0;while(u<13&&out.completed[u])u++;out.unlocked=u;
+  let u=0;while(u<LEVELS.length-1&&out.completed[u])u++;out.unlocked=u;
   for(const [k,v] of Object.entries(input.dailyCompleted||{}).sort(([a],[b])=>b.localeCompare(a)).slice(0,90)){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const r=record(v);if(r)out.dailyCompleted[k]=r;
   }
-  out.customCompleted=input.customCompleted===true;out.sound=input.sound!==false;return out;
+  out.customCompleted=input.customCompleted===true;out.ending=['restore','preserve'].includes(input.ending)?input.ending:null;out.sound=input.sound!==false;return out;
 }
 function json(res,status,data,headers={}){
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));
@@ -77,7 +80,36 @@ export async function createAccountService({directory,secureCookies=false,allowe
     try{
       if(!sameOrigin(req,allowedOrigin)){json(res,403,{error:'Cross-origin request denied.'});return}
       const s=session(req);
-      if(path==='/api/session'&&req.method==='GET'){
+      if(path==='/api/workshop'&&req.method==='GET'){
+        const items=Object.values(accounts.$workshop||{}).map(({id,title,code,author,created,scores})=>({id,title,code,author,created,scores:Object.values(scores||{}).sort((a,b)=>a.echoes-b.echoes||a.ticks-b.ticks).slice(0,10)})).sort((a,b)=>b.created.localeCompare(a.created));
+        json(res,200,{items});return;
+      }
+      if(path==='/api/workshop'&&req.method==='POST'){
+        if(!s||!accounts[s.username]){json(res,401,{error:'Sign in to publish a chamber.'});return}
+        const data=await body(req);let code,level;
+        try{level=decodeChamber(data.code);code=chamberCode(level);verifyProof(level,data.proof)}catch(e){json(res,400,{error:'Publish requires a verified clear: '+e.message});return}
+        const id=digest(code).slice(0,20);
+        const item=await update(next=>{
+          const workshop=next.$workshop??={};
+          if(workshop[id])return workshop[id];
+          if(Object.keys(workshop).length>=100||Object.values(workshop).filter(v=>v.owner===s.username).length>=10)return null;
+          return workshop[id]={id,title:level.title,code,author:next[s.username].display,owner:s.username,created:new Date().toISOString(),scores:{}};
+        });
+        if(!item){json(res,409,{error:'Workshop capacity reached.'});return}
+        json(res,200,{id:item.id});return;
+      }
+      if(path==='/api/workshop/score'&&req.method==='POST'){
+        if(!s||!accounts[s.username]){json(res,401,{error:'Sign in to submit a verified time.'});return}
+        const data=await body(req),item=accounts.$workshop?.[data.id];
+        if(!item||typeof data.id!=='string'||!/^[a-f0-9]{20}$/.test(data.id)){json(res,404,{error:'Chamber not found.'});return}
+        let result;try{result=verifyProof(decodeChamber(item.code),data.proof)}catch(e){json(res,400,{error:e.message});return}
+        await update(next=>{
+          const scores=next.$workshop[data.id].scores,old=scores[s.username];
+          if(!old||result.echoes<old.echoes||(result.echoes===old.echoes&&result.ticks<old.ticks))scores[s.username]={name:next[s.username].display,...result};
+        });
+        json(res,200,{ok:true,...result});return;
+      }
+      if(path==='/api/session' &&req.method==='GET'){
         const a=s&&accounts[s.username];json(res,200,a?{user:{username:a.display},progress:normalizeProgress(a.progress)}:{user:null});return;
       }
       if(path==='/api/register'&&req.method==='POST'){
@@ -108,7 +140,7 @@ export async function createAccountService({directory,secureCookies=false,allowe
         const progress=normalizeProgress(await body(req));
         await update(next=>{const prior=normalizeProgress(next[s.username].progress);
           const merge=(a,b)=>{const out={...a};for(const [k,v] of Object.entries(b)){const old=out[k];if(!old||v.stars>old.stars||(v.stars===old.stars&&(v.echoes<old.echoes||(v.echoes===old.echoes&&v.seconds<old.seconds))))out[k]=v}return out};
-          next[s.username].progress=normalizeProgress({...progress,completed:merge(prior.completed,progress.completed),dailyCompleted:merge(prior.dailyCompleted,progress.dailyCompleted),customCompleted:prior.customCompleted||progress.customCompleted});
+          next[s.username].progress=normalizeProgress({...progress,completed:merge(prior.completed,progress.completed),dailyCompleted:merge(prior.dailyCompleted,progress.dailyCompleted),customCompleted:prior.customCompleted||progress.customCompleted,ending:progress.ending||prior.ending});
         });
         json(res,200,{ok:true,progress:normalizeProgress(accounts[s.username].progress)});return;
       }

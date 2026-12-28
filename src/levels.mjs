@@ -37,7 +37,36 @@ const ADVANCED_LEVELS=[
   advanced('Lost Signal','The security grid anticipates your arrival.','Two helpers hold cyan and amber. Plan your route through the pulse gate and two independent security patrols.',19,12,[2,5],[16,8],[...vertical(5,12,[4]),...vertical(10,12,[7]),...vertical(14,12,[8])],[[5,4,'a'],[14,8,'b']],[[2,2,'a'],[12,3,'b']],[[3,7],[7,5],[9,6],[13,7]],2,{pulseGates:[[10,7]],pulse:{period:22,open:7,offset:3},patrols:[drone([[7,4],[8,4],[9,4],[8,4]],3),drone([[15,9],[16,9],[17,9],[16,9]],4)],shards:[[12,9]],parSeconds:22}),
   advanced('Event Horizon','Four echoes. One collapsing universe.','Synchronize four echoes, collect every fragment, dodge security patrols, and cross the pulse gate. This is the ultimate temporal test.',23,13,[2,5],[20,8],[...vertical(5,13,[5]),...vertical(10,13,[5]),...vertical(15,13,[8]),...vertical(19,13,[8])],[[5,5,'a'],[10,5,'b'],[19,8,'c']],[[2,2,'a'],[3,9,'a'],[8,2,'b'],[17,3,'c']],[[3,5],[7,6],[13,5],[17,7]],4,{pulseGates:[[15,8]],pulse:{period:26,open:9,offset:3},patrols:[drone([[11,7],[12,7],[13,7],[12,7]],4),drone([[20,9],[21,9]],5)],shards:[[4,3],[8,8],[17,10]],parSeconds:26})
 ];
-export const LEVELS=[...CLASSIC_LEVELS,...ADVANCED_LEVELS];
+const temporal=(title,subtitle,hint,rows,maxEchoes=2)=>{
+  const grid=rows.map(r=>r.trim()),find=t=>{for(let y=0;y<grid.length;y++){const x=grid[y].indexOf(t);if(x>=0)return {x,y}}};
+  return {title,subtitle,hint,grid,width:grid[0].length,height:grid.length,start:find('S'),exit:find('X'),maxEchoes,sector:'fracture'};
+};
+export const FRACTURE_LEVELS=[
+ temporal('Yesterday’s Door','ARCHIVE 01 · The accident was no accident.','Press E or SHIFT ERA to cycle Present → Future → Past. The 1 gate opens only in the Past.',[
+ '###########','#....#....#','#....#....#','#.S..1..X.#','#....#....#','#....#....#','###########'],0),
+ temporal('Bridge of Cause','ARCHIVE 02 · Restore the reactor before it breaks.','Shift to the past and step on the orange repair console (!). Shift back to present or future and cross the restored bridge (=).',[
+ '#############','#.....#.....#','#.!...#.....#','#.S...=..X..#','#.....#.....#','#.....#.....#','#############'],0),
+ temporal('Borrowed Tomorrow','ARCHIVE 03 · The future is a locked laboratory.','Hold cyan with an echo. Beyond the gate, cross the Future-only 3 barrier. Shift twice more to enter the Present-only 2 barrier.',[
+ '#################','#....#....#...#.#','#.a..#....#...#.#','#.S..A....3...2X#','#....#....#...#.#','#....#....#...#.#','#################'],1),
+ temporal('Echo of the Engineer','ARCHIVE 04 · The engineer left a signal.','Record a past echo on the repair console, then let it repair the bridge in the new timeline. Reach cyan behind the bridge and record a second echo.',[
+ '#################','#.....#....#....#','#.!...#..a.#....#','#.S...=....A..X.#','#.....#....#....#','#.....#....#....#','#################'],2),
+ temporal('Three Ages','ARCHIVE 05 · A message survives three timelines.','Repair the bridge in the past. Cross in present. Record cyan on the other side; then use the future-only barrier and collect the fragment.',[
+ '###################','#.....#.....#..#..#','#.!...#..a..#..#.*#','#.S...=.....A..3.X#','#.....#.....#..#..#','#.....#.....#..#..#','###################'],1),
+ temporal('The Paradox Engine','ARCHIVE 06 · Restore the facility or preserve the rupture.','Two cyan plates, one amber plate, a repaired bridge and a past-only gate. Recover the final fragment and choose the fate of the archive.',[
+ '#####################','#.....##....#...#...#','#.a...##.b..#...#.*.#','#.S...A=....B...1.X.#','#.!a..##....#...#...#','#.....##....#...#...#','#####################'],3)
+];
+export const SECRET_LEVELS={
+ restore:temporal('The Restored Archive','SECRET ARCHIVE · The forgotten operatives return.','A final recovered signal: repair the bridge, record cyan, then shift into the Future to retrieve the lost archive fragment.',[
+ '#################','#.....#....#..#.#','#.!...#.a..#.*#.#','#.S...=....A..3X#','#.....#....#..#.#','#.....#....#..#.#','#################'],1),
+ preserve:temporal('The Silent Archive','SECRET ARCHIVE · A world that never happened.','Record the amber signal beyond the Past gate. Return to the Present to reach the sealed archive.',[
+ '#################','#....#....#.....#','#....#..b.#.....#','#.S..1....B.2.X.#','#....#....#.....#','#....#....#.....#','#################'],1)
+};
+export const COOP_LEVEL=(()=>{
+ const l=temporal('Dual Operatives','CO-OP · Two live chrononauts','Player 1: WASD/arrows. Player 2: IJKL or the second touch pad. Each rewind records both operatives. Hold the two cyan plates with echoes; both players must reach the exit.',[
+ '#############','#.a...#.....#','#.....#.....#','#.S...A..X..#','#.....#.....#','#.a...#.....#','#############'],2);
+ return {...l,partnerStart:{x:2,y:4},sector:'coop'};
+})();
+export const LEVELS=[...CLASSIC_LEVELS,...ADVANCED_LEVELS,...FRACTURE_LEVELS];
 export function dailyLevel(date=new Date()){
   const key=date.toISOString().slice(0,10);
   const day=Math.floor(Date.parse(key+'T00:00:00Z')/86400000);

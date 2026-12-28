@@ -9,4 +9,4 @@ const css=read('src/style.css').replace(/\.\.\/assets\/[a-zA-Z0-9._-]+/g,p=>data
 let js=['levels','mechanics','engine','studio','auth','render','main'].map(n=>read('src/'+n+'.mjs').replace(/^import[^\n]*\n/gm,'').replace(/^export\s+/gm,'')).join('\n');
 js=js.replace(/new URL\('\.\.\/assets\/([^']+)',import\.meta\.url\)\.href/g,(_,asset)=>JSON.stringify(data('assets/'+asset)));
 const html=read('index.html').replace('<link rel="stylesheet" href="./src/style.css">','<style>'+css+'</style>').replace('<script type="module" src="./src/main.mjs"></script>','<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>');
-mkdirSync(resolve(root,'dist'),{recursive:true});writeFileSync(resolve(root,'dist/index.html'),html);console.log('EchoShift II standalone guest game written to dist/index.html');
+mkdirSync(resolve(root,'dist'),{recursive:true});writeFileSync(resolve(root,'dist/index.html'),html);console.log('EchoShift III standalone guest game written to dist/index.html');

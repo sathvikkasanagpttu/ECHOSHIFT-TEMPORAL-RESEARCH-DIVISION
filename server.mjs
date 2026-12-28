@@ -24,4 +24,4 @@ const server=createServer(async(req,res)=>{
     if(req.method==='HEAD')res.end();else createReadStream(path).pipe(res);
   }catch{if(!res.headersSent)res.writeHead(404,{'content-type':'text/plain',...security});res.end('Not found');}
 });
-server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log('EchoShift 2.0 running at http://localhost:'+port));
+server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log('EchoShift 3.0 running at http://localhost:'+port));

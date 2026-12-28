@@ -29,6 +29,7 @@ test('UI: boot, record echo, clear first chamber, daily, Studio share/test and r
  globalThis.window={addEventListener:(k,f)=>win[k]=f};globalThis.location={protocol:'file:',href:'file:///echo/index.html'};
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{clipboard:{writeText:async()=>{}}}});
  globalThis.localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
+ storage.set('echoshift-progress-v2',JSON.stringify({completed:Object.fromEntries(Array.from({length:14},(_,i)=>[i,{echoes:1,seconds:3,stars:3}]))}));
  globalThis.Image=class{constructor(){this.complete=false;this.naturalWidth=0}};
  globalThis.devicePixelRatio=1;let frame;globalThis.requestAnimationFrame=f=>{frame=f;return 1};
  await import('../src/main.mjs');
@@ -43,4 +44,13 @@ test('UI: boot, record echo, clear first chamber, daily, Studio share/test and r
  move('ArrowRight');$('replay').click();assert.equal($('replay-overlay').hidden,false);$('replay-slider').value='1';$('replay-slider').oninput();frame(t+200);assert.match($('replay-info').textContent,/Player:/);$('replay-close').click();assert.equal($('replay-overlay').hidden,true);
  $('profile').click();assert.equal($('profile-overlay').hidden,false);$('profile-actions').firstElementChild.click();assert.equal($('auth-overlay').hidden,false);$('guest').click();assert.equal($('auth-overlay').hidden,true);
  assert.ok(JSON.parse(storage.get('echoshift-progress-v2')).completed[0]);
+ $('campaign').click();$('levels').children[14].click();assert.match($('level-title').textContent,/Yesterday/);assert.equal($('era').hidden,false);
+ $('era').click();t+=185;frame(t);assert.match($('era-hud').textContent,/FUTURE/);
+ $('era').click();t+=185;frame(t);assert.match($('era-hud').textContent,/PAST/);
+ $('camera').click();assert.equal($('camera').lastElementChild.textContent,'3D perspective');
+ for(let i=0;i<6;i++)move('ArrowRight');assert.equal($('modal-title').textContent,'Synchronization achieved.');
+ $('modal-actions').firstElementChild.click();assert.equal($('level-title').textContent,'Bridge of Cause');
+ $('coop').click();assert.equal($('partner-controls').hidden,false);assert.equal($('mode-label').textContent,'CO-OP ACTIVE');
+ $('workshop').click();assert.equal($('workshop-overlay').hidden,false);await Promise.resolve();await Promise.resolve();assert.match($('workshop-status').textContent,/offline/);
+
 });
